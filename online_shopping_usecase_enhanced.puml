@@ -1,0 +1,137 @@
+@startuml
+!define RECTANGLE class
+
+' 设置颜色和样式
+skinparam actorStyle awesome
+skinparam usecaseStyle rectangle
+skinparam packageStyle rectangle
+
+skinparam backgroundColor #FEFEFE
+skinparam actorBackgroundColor #E1F5FE
+skinparam actorBorderColor #0277BD
+skinparam usecaseBackgroundColor #FFF3E0
+skinparam usecaseBorderColor #E65100
+skinparam usecaseArrowColor #424242
+
+' 定义参与者
+actor 顾客 as Customer #LightBlue
+actor 管理员 as Admin #LightGreen
+actor 支付网关 as PaymentGateway #LightCoral
+
+' 定义系统边界
+rectangle 在线购物系统 #FFEFD5 {
+    ' 用户管理用例组
+    rectangle 用户管理 {
+        usecase "用户注册" as UC_Register
+        usecase "用户登录" as UC_Login
+        usecase "找回密码" as UC_ForgotPassword
+        usecase "个人中心" as UC_PersonalCenter
+    }
+    
+    ' 商品浏览用例组
+    rectangle 商品浏览 {
+        usecase "商品搜索" as UC_SearchProducts
+        usecase "商品筛选" as UC_FilterProducts
+        usecase "查看商品详情" as UC_ViewProductDetails
+        usecase "商品对比" as UC_CompareProducts
+    }
+    
+    ' 购物车管理用例组
+    rectangle 购物车管理 {
+        usecase "添加商品到购物车" as UC_AddToCart
+        usecase "修改商品数量" as UC_UpdateQuantity
+        usecase "删除购物车商品" as UC_RemoveFromCart
+        usecase "清空购物车" as UC_ClearCart
+    }
+    
+    ' 订单管理用例组
+    rectangle 订单管理 {
+        usecase "创建订单" as UC_CreateOrder
+        usecase "查看订单状态" as UC_ViewOrderStatus
+        usecase "取消订单" as UC_CancelOrder
+        usecase "申请退款" as UC_RequestRefund
+        usecase "订单跟踪" as UC_TrackOrder
+    }
+    
+    ' 支付处理用例组
+    rectangle 支付处理 {
+        usecase "选择支付方式" as UC_SelectPaymentMethod
+        usecase "处理支付" as UC_ProcessPayment
+        usecase "确认支付结果" as UC_ConfirmPayment
+        usecase "处理支付异常" as UC_HandlePaymentException
+    }
+    
+    ' 评价管理用例组
+    rectangle 评价管理 {
+        usecase "发表评价" as UC_WriteReview
+        usecase "上传评价图片" as UC_UploadReviewImages
+        usecase "商品评分" as UC_RateProduct
+        usecase "查看评价" as UC_ViewReviews
+    }
+    
+    ' 客服咨询用例组
+    rectangle 客服咨询 {
+        usecase "在线咨询" as UC_OnlineConsultation
+        usecase "提交工单" as UC_SubmitTicket
+        usecase "查看回复" as UC_ViewResponse
+        usecase "评价服务" as UC_RateService
+    }
+    
+    ' 管理员功能用例组
+    rectangle 管理员功能 {
+        usecase "商品管理" as UC_ManageProducts
+        usecase "库存管理" as UC_ManageInventory
+        usecase "用户管理" as UC_ManageUsers
+        usecase "数据统计" as UC_DataStatistics
+        usecase "系统设置" as UC_SystemSettings
+    }
+}
+
+' 顾客与用例的关系
+Customer --> UC_Register
+Customer --> UC_Login
+Customer --> UC_ForgotPassword
+Customer --> UC_SearchProducts
+Customer --> UC_FilterProducts
+Customer --> UC_ViewProductDetails
+Customer --> UC_AddToCart
+Customer --> UC_CreateOrder
+Customer --> UC_ViewOrderStatus
+Customer --> UC_ProcessPayment
+Customer --> UC_WriteReview
+Customer --> UC_PersonalCenter
+Customer --> UC_TrackOrder
+Customer --> UC_OnlineConsultation
+
+' 管理员与用例的关系
+Admin --> UC_ManageProducts
+Admin --> UC_ManageInventory
+Admin --> UC_ManageUsers
+Admin --> UC_DataStatistics
+Admin --> UC_SystemSettings
+Admin --> UC_ViewOrderStatus
+
+' 支付网关与用例的关系
+PaymentGateway <-- UC_ProcessPayment
+
+' 用例之间的关系（包含）
+UC_CreateOrder .> UC_AddToCart : <<include>>
+UC_CreateOrder .> UC_SelectPaymentMethod : <<include>>
+
+UC_ProcessPayment .> UC_SelectPaymentMethod : <<include>>
+UC_ProcessPayment .> UC_ConfirmPayment : <<include>>
+
+UC_WriteReview .> UC_RateProduct : <<include>>
+UC_OnlineConsultation .> UC_ViewResponse : <<include>>
+
+' 用例之间的关系（扩展）
+UC_UploadReviewImages ..> UC_WriteReview : <<extend>>
+UC_RequestRefund ..> UC_ViewOrderStatus : <<extend>>
+UC_SubmitTicket ..> UC_OnlineConsultation : <<extend>>
+UC_HandlePaymentException ..> UC_ProcessPayment : <<extend>>
+
+' 用例之间的关系（泛化）
+UC_SearchProducts --|> UC_ViewProductDetails : <<generalization>>
+UC_FilterProducts --|> UC_ViewProductDetails : <<generalization>>
+
+@enduml
